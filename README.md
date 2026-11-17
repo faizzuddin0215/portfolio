@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio Faizzuddin — Full-Stack Software Engineer
 
-## Getting Started
+Portfolio peribadi moden yang memaparkan 13 sistem pengeluaran (*production-grade systems*), multi-tenant SaaS, sistem tempahan, penyelesaian operasi/ERP, e-dagang, dan aplikasi mudah alih hibrid.
 
-First, run the development server:
+Dibina dengan **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, dan **Lucide Icons**.
+
+---
+
+## 🚀 Panduan Menjalankan Secara Lokal
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# Pasang dependensi
+pnpm install
+
+# Jalankan server pembangunan
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka pelayar di [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🌐 Cara Deploy ke Hosting Percuma (Vercel) — 100% RM0
 
-## Learn More
+Projek ini telah dioptimumkan untuk kompilasi statik (*static export/prerender*) dan boleh dideploy ke **Vercel** secara percuma selamanya:
 
-To learn more about Next.js, take a look at the following resources:
+### Langkah 1: Push ke GitHub Anda
+Cipta repositori baharu di akaun GitHub anda (cth: `portfolio`), kemudian jalankan:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+git remote add origin https://github.com/faizzuddin0215/portfolio.git
+git branch -M main
+git push -u origin main
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Langkah 2: Import di Vercel
+1. Layari [vercel.com](https://vercel.com) dan log masuk menggunakan akaun GitHub anda.
+2. Klik **Add New...** → **Project**.
+3. Pilih repositori `portfolio` yang baru anda push.
+4. Vercel akan mengesan Next.js secara automatik. Klik butang **Deploy**.
 
-## Deploy on Vercel
+Dalam masa kurang 1 minit, portfolio anda akan siap secara *live* dengan domain percuma seperti `portfolio-faizzuddin.vercel.app` berserta sijil SSL (HTTPS) dan sokongan domain tersuai percuma.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📁 Struktur Fail Projek
+
+```
+src/
+├── app/
+│   ├── globals.css         # Gaya Tailwind CSS & konfigurasi tema gelap
+│   ├── layout.tsx          # Metadata SEO, font Geist, dan layout asas
+│   └── page.tsx            # Laman utama
+├── components/
+│   └── PortfolioHome.tsx   # Antaramuka portfolio interaktif & modal projek
+└── data/
+    └── projects.ts         # Data 13 projek & kemahiran teknikal
+```
+
+---
+
+## 🛠️ Menambah Projek Baharu
+
+Untuk menambah projek baharu pada masa akan datang, cuma buka [src/data/projects.ts](file:///Users/faiz_firesell/Documents/Projects/portfolio/src/data/projects.ts) dan tambah objek projek baharu ke dalam array `projectsData`.
