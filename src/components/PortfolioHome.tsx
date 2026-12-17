@@ -340,10 +340,12 @@ export default function PortfolioHome() {
           </h1>
 
           <p className="mt-6 text-base sm:text-lg text-neutral-400 leading-relaxed">
-            Hai, saya <strong className="text-neutral-200">Faizzuddin</strong>. Berpengalaman membina
-            ekosistem perisian menyeluruh — daripada sistem SaaS berbilang cawangan, integrasi
-            tempahan KLIA bersama gerbang pembayaran tempatan (Billplz), sehingga ke sistem
-            kawalan inventori, perakaunan POS, dan aplikasi mudah alih hibrid.
+            Hai, saya <strong className="text-neutral-200">Faizzuddin</strong> — Senior Software
+            Engineer dengan lebih 7 tahun pengalaman dalam <strong className="text-neutral-200">Laravel</strong>,{" "}
+            <strong className="text-neutral-200">Python</strong> &amp;{" "}
+            <strong className="text-neutral-200">Next.js</strong>. Saya membantu perniagaan membina
+            sistem operasi yang stabil dan berskala — daripada sistem tempahan, POS &amp;
+            perakaunan, kawalan inventori, CRM, hingga ke platform e-dagang dan kios layan diri.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
