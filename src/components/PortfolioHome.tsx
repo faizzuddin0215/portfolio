@@ -31,7 +31,7 @@ import {
   Briefcase,
   GraduationCap,
   MapPin,
-  Phone,
+  MessageCircle,
   Languages,
 } from "lucide-react";
 
@@ -961,8 +961,15 @@ export default function PortfolioHome() {
                 <span>{profileInfo.location}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>{profileInfo.phone}</span>
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <a
+                  href={`https://wa.me/6${profileInfo.phone.replace(/-/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-emerald-400 transition"
+                >
+                  WhatsApp: {profileInfo.phone}
+                </a>
               </div>
             </div>
           </div>
@@ -990,11 +997,13 @@ export default function PortfolioHome() {
               <span>{profileInfo.email}</span>
             </a>
             <a
-              href={`tel:${profileInfo.phone.replace(/-/g, "")}`}
-              className="px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white font-medium text-sm transition flex items-center gap-2"
+              href={`https://wa.me/6${profileInfo.phone.replace(/-/g, "")}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 hover:text-white font-medium text-sm transition flex items-center gap-2"
             >
-              <Phone className="w-4 h-4 text-emerald-400" />
-              <span>{profileInfo.phone}</span>
+              <MessageCircle className="w-4 h-4 text-emerald-400" />
+              <span>WhatsApp ({profileInfo.phone})</span>
             </a>
             <a
               href="https://github.com/faizzuddin0215"
