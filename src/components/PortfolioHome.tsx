@@ -12,6 +12,11 @@ import {
   profileInfo,
 } from "@/data/experience";
 import {
+  packageCategories,
+  servicePackages,
+  ServicePackage,
+} from "@/data/packages";
+import {
   Code2,
   Layers,
   Database,
@@ -35,6 +40,8 @@ import {
   MapPin,
   MessageCircle,
   Languages,
+  Clock,
+  Tag,
 } from "lucide-react";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -191,11 +198,26 @@ export default function PortfolioHome() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeModalImage, setActiveModalImage] = useState<string | null>(null);
   const [showExperience, setShowExperience] = useState<boolean>(false);
+  const [activePackageCategory, setActivePackageCategory] =
+    useState<ServicePackage["categoryId"]>("landing-page");
   const [enquiryName, setEnquiryName] = useState<string>("");
   const [enquiryService, setEnquiryService] = useState<string>("Sistem Web / SaaS Custom");
   const [enquiryBudget, setEnquiryBudget] = useState<string>("Belum Pasti / Bincang Dulu");
   const [enquiryMessage, setEnquiryMessage] = useState<string>("");
   const [enquiryError, setEnquiryError] = useState<string>("");
+
+  function handleSelectPackage(pkg: ServicePackage) {
+    setEnquiryService(pkg.enquiryServiceLabel);
+    setEnquiryBudget(pkg.enquiryBudgetLabel);
+    const contactEl = document.getElementById("contact");
+    if (contactEl) {
+      contactEl.scrollIntoView({ behavior: "smooth" });
+    }
+    setTimeout(() => {
+      const nameInput = document.getElementById("enquiry-name");
+      nameInput?.focus();
+    }, 400);
+  }
 
   function handleEnquirySubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -299,6 +321,9 @@ export default function PortfolioHome() {
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-neutral-300">
             <a href="#projects" className="hover:text-white transition-colors">
               Projek ({projectsData.length})
+            </a>
+            <a href="#packages" className="hover:text-white transition-colors">
+              Pakej
             </a>
             <a
               href="#experience"
@@ -1050,6 +1075,119 @@ export default function PortfolioHome() {
         )}
       </section>
 
+      {/* Service Packages by Category Section */}
+      <section id="packages" className="py-16 border-t border-neutral-800/60 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">
+            <Tag className="w-4 h-4" />
+            Pakej &amp; Servis
+          </div>
+          <h2 className="text-3xl font-bold tracking-tight text-white">
+            Pilih Pakej Mengikut Keperluan Anda
+          </h2>
+          <p className="text-neutral-400 text-sm mt-2">
+            Pilih kategori di bawah untuk melihat pakej, skop kerja dan anggaran harga.
+          </p>
+        </div>
+
+        {/* Package Category Tabs */}
+        <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+          {packageCategories.map((cat) => {
+            const isActive = activePackageCategory === cat.id;
+            const count = servicePackages.filter((p) => p.categoryId === cat.id).length;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActivePackageCategory(cat.id)}
+                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2 cursor-pointer ${
+                  isActive
+                    ? "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30"
+                    : "bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-neutral-200 border border-neutral-800/80"
+                }`}
+              >
+                <span>{cat.label}</span>
+                <span
+                  className={`text-[11px] px-1.5 py-0.2 rounded-full ${
+                    isActive ? "bg-indigo-700 text-white" : "bg-neutral-800 text-neutral-400"
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Active Category Subtitle */}
+        <p className="text-center text-xs sm:text-sm text-neutral-400 mb-8 max-w-xl mx-auto">
+          {packageCategories.find((c) => c.id === activePackageCategory)?.subtitle}
+        </p>
+
+        {/* Packages Grid under Selected Category */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+          {servicePackages
+            .filter((pkg) => pkg.categoryId === activePackageCategory)
+            .map((pkg) => (
+              <div
+                key={pkg.id}
+                className={`rounded-2xl p-6 sm:p-8 flex flex-col justify-between border transition-all ${
+                  pkg.highlighted
+                    ? "bg-gradient-to-b from-indigo-950/40 via-neutral-900/90 to-neutral-900 border-indigo-500/50 shadow-xl shadow-indigo-500/10"
+                    : "bg-neutral-900/60 border-neutral-800 hover:border-neutral-700"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <h3 className="text-xl font-bold text-white">{pkg.name}</h3>
+                    {pkg.badge && (
+                      <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0">
+                        {pkg.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-baseline gap-3 mb-3">
+                    <span className="text-2xl sm:text-3xl font-extrabold text-white">
+                      {pkg.price}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-neutral-400">
+                      <Clock className="w-3.5 h-3.5 text-sky-400" />
+                      {pkg.timeline}
+                    </span>
+                  </div>
+
+                  <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed mb-6">
+                    {pkg.description}
+                  </p>
+
+                  <div className="border-t border-neutral-800/80 pt-5 space-y-2.5">
+                    {pkg.features.map((feat, idx) => (
+                      <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-neutral-300">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => handleSelectPackage(pkg)}
+                  className={`mt-8 w-full py-3 px-4 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 cursor-pointer ${
+                    pkg.highlighted
+                      ? "bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25"
+                      : "bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700"
+                  }`}
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Pilih Pakej Ini</span>
+                </button>
+              </div>
+            ))}
+        </div>
+      </section>
+
       {/* Contact & Enquiry Section */}
       <section id="contact" className="py-20 border-t border-neutral-800/60 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto">
@@ -1094,11 +1232,12 @@ export default function PortfolioHome() {
                   onChange={(e) => setEnquiryService(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl bg-neutral-950 border border-neutral-800 text-sm text-neutral-100 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
                 >
+                  {servicePackages.map((pkg) => (
+                    <option key={pkg.id} value={pkg.enquiryServiceLabel}>
+                      {pkg.enquiryServiceLabel} ({pkg.price})
+                    </option>
+                  ))}
                   <option value="Sistem Web / SaaS Custom">Sistem Web / SaaS Custom</option>
-                  <option value="Sistem Operasi / ERP / POS">Sistem Operasi / ERP / POS</option>
-                  <option value="Sistem Tempahan / Booking">Sistem Tempahan / Booking</option>
-                  <option value="E-Dagang & Gerbang Pembayaran">E-Dagang &amp; Gerbang Pembayaran</option>
-                  <option value="Aplikasi Mudah Alih (Mobile App)">Aplikasi Mudah Alih (Mobile App)</option>
                   <option value="Integrasi API / Penyelenggaraan">Integrasi API / Penyelenggaraan</option>
                 </select>
               </div>
@@ -1194,6 +1333,9 @@ export default function PortfolioHome() {
           <div className="flex items-center gap-6">
             <a href="#projects" className="hover:text-neutral-300 transition">
               Projek
+            </a>
+            <a href="#packages" className="hover:text-neutral-300 transition">
+              Pakej
             </a>
             <a
               href="#experience"
