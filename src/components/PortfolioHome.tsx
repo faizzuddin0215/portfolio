@@ -24,6 +24,8 @@ import {
   Workflow,
   X,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Send,
   Globe,
   ShieldCheck,
@@ -188,6 +190,7 @@ export default function PortfolioHome() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeModalImage, setActiveModalImage] = useState<string | null>(null);
+  const [showExperience, setShowExperience] = useState<boolean>(false);
   const [enquiryName, setEnquiryName] = useState<string>("");
   const [enquiryService, setEnquiryService] = useState<string>("Sistem Web / SaaS Custom");
   const [enquiryBudget, setEnquiryBudget] = useState<string>("Belum Pasti / Bincang Dulu");
@@ -297,7 +300,11 @@ export default function PortfolioHome() {
             <a href="#projects" className="hover:text-white transition-colors">
               Projek ({projectsData.length})
             </a>
-            <a href="#experience" className="hover:text-white transition-colors">
+            <a
+              href="#experience"
+              onClick={() => setShowExperience(true)}
+              className="hover:text-white transition-colors"
+            >
               Pengalaman
             </a>
             <a href="#skills" className="hover:text-white transition-colors">
@@ -847,27 +854,45 @@ export default function PortfolioHome() {
 
       {/* Work Experience & Education Section */}
       <section id="experience" className="py-16 border-t border-neutral-800/60 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">
               <Briefcase className="w-4 h-4" />
               Latar Belakang Kerjaya
             </div>
             <h2 className="text-3xl font-bold tracking-tight text-white">
-              Pengalaman Kerja & Pendidikan
+              Pengalaman Kerja &amp; Pendidikan
             </h2>
             <p className="text-neutral-400 text-sm mt-1 max-w-2xl">
               {profileInfo.summary}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-300 shrink-0">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-900 border border-neutral-800">
+            <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-900 border border-neutral-800">
               <MapPin className="w-3.5 h-3.5 text-indigo-400" />
               {profileInfo.location}
             </span>
+            <button
+              type="button"
+              onClick={() => setShowExperience((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shadow-sm shadow-indigo-600/25 cursor-pointer"
+            >
+              <span>
+                {showExperience
+                  ? "Sembunyikan Pengalaman"
+                  : `Lihat Pengalaman (${workExperiences.length} Jawatan)`}
+              </span>
+              {showExperience ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
+            </button>
           </div>
         </div>
 
+        {showExperience && (
+          <div className="mt-12 animate-in fade-in duration-300">
         {/* Experience Timeline */}
         <div className="relative space-y-6 before:absolute before:inset-y-2 before:left-4 md:before:left-6 before:w-px before:bg-gradient-to-b before:from-indigo-500/60 before:via-neutral-800 before:to-transparent">
           {workExperiences.map((exp) => (
@@ -1021,6 +1046,8 @@ export default function PortfolioHome() {
             </div>
           </div>
         </div>
+          </div>
+        )}
       </section>
 
       {/* Contact & Enquiry Section */}
@@ -1168,7 +1195,11 @@ export default function PortfolioHome() {
             <a href="#projects" className="hover:text-neutral-300 transition">
               Projek
             </a>
-            <a href="#experience" className="hover:text-neutral-300 transition">
+            <a
+              href="#experience"
+              onClick={() => setShowExperience(true)}
+              className="hover:text-neutral-300 transition"
+            >
               Pengalaman
             </a>
             <a href="#skills" className="hover:text-neutral-300 transition">
