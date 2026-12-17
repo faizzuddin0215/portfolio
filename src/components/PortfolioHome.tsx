@@ -1186,6 +1186,21 @@ export default function PortfolioHome() {
               </div>
             ))}
         </div>
+
+        {activePackageCategory !== "custom-quote" && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => setActivePackageCategory("custom-quote")}
+              className="inline-flex items-center gap-2 text-xs sm:text-sm text-neutral-400 hover:text-indigo-300 transition cursor-pointer"
+            >
+              <span>Perlukan keperluan khas atau bajet tersendiri?</span>
+              <span className="font-semibold text-indigo-400 underline underline-offset-4">
+                Lihat Pakej Custom &rarr;
+              </span>
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Contact & Enquiry Section */}

@@ -1,6 +1,6 @@
 export interface ServicePackage {
   id: string;
-  categoryId: "landing-page" | "company-profile" | "custom-system";
+  categoryId: "landing-page" | "company-profile" | "custom-system" | "custom-quote";
   name: string;
   badge?: string;
   price: string;
@@ -13,7 +13,7 @@ export interface ServicePackage {
 }
 
 export interface PackageCategory {
-  id: "landing-page" | "company-profile" | "custom-system";
+  id: "landing-page" | "company-profile" | "custom-system" | "custom-quote";
   label: string;
   subtitle: string;
 }
@@ -33,6 +33,11 @@ export const packageCategories: PackageCategory[] = [
     id: "custom-system",
     label: "Sistem Custom & SaaS",
     subtitle: "Pembangunan sistem operasi bisnes, tempahan, POS, CRM & automasi bersepadu.",
+  },
+  {
+    id: "custom-quote",
+    label: "Pakej Custom",
+    subtitle: "Ada keperluan unik atau bajet tersendiri? Kami susun modul khas mengikut aliran kerja anda.",
   },
 ];
 
@@ -155,5 +160,46 @@ export const servicePackages: ServicePackage[] = [
     ],
     enquiryServiceLabel: "Platform E-Dagang / SaaS Lengkap (Custom)",
     enquiryBudgetLabel: "RM8,000 – RM15,000",
+  },
+
+  // Pakej Custom
+  {
+    id: "custom-web",
+    categoryId: "custom-quote",
+    name: "Pakej Custom — Laman Web & Modul Khas",
+    badge: "Fleksibel",
+    price: "Ikut Skop & Bajet",
+    timeline: "1 – 4 Minggu",
+    description:
+      "Gabungan Landing Page, Company Profile atau portal khas dengan ciri tambahan mengikut permintaan anda.",
+    features: [
+      "Reka bentuk 100% tersuai mengikut kehendak & identiti jenama",
+      "Boleh gabungkan fungsi borang bertingkat, kalkulator harga atau direktori",
+      "Pilihan integrasi API pihak ketiga, WhatsApp atau gerbang pembayaran",
+      "Cadangan pelan pembangunan berperingkat (ikut bajet semasa anda)",
+      "Sesi perbincangan percuma untuk muktamadkan skop kerja",
+    ],
+    enquiryServiceLabel: "Pakej Custom — Laman Web & Modul Khas",
+    enquiryBudgetLabel: "Belum Pasti / Bincang Dulu",
+  },
+  {
+    id: "custom-enterprise",
+    categoryId: "custom-quote",
+    name: "Pakej Custom — Sistem Penuh & Integrasi",
+    badge: "Sebut Harga Khas",
+    price: "Ikut Skop & Bajet",
+    timeline: "2 – 8 Minggu",
+    description:
+      "Untuk syarikat yang perlukan sistem operasi dari kosong (scratch), naik taraf sistem lama, atau integrasi ERP/E-Invois.",
+    features: [
+      "Kajian aliran kerja (SOP) syarikat & seni bina pangkalan data khas",
+      "Integrasi dengan sistem sedia ada (POS, Akaun, E-Invois, Telegram/WhatsApp)",
+      "Pembangunan berfasa (Phase 1 MVP → Phase 2) untuk kawal kos & risiko",
+      "Hak milik kod sumber penuh & dokumentasi teknikal",
+      "Sokongan penyelenggaraan & SLA khas selepas pelancaran",
+    ],
+    enquiryServiceLabel: "Pakej Custom — Sistem Penuh & Integrasi",
+    enquiryBudgetLabel: "Belum Pasti / Bincang Dulu",
+    highlighted: true,
   },
 ];
