@@ -273,8 +273,13 @@ export default function PortfolioHome() {
       <header className="sticky top-0 z-40 border-b border-neutral-800/80 bg-neutral-950/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/25 ring-1 ring-white/20">
-              F
+            <div className="w-10 h-10 rounded-xl overflow-hidden bg-black ring-1 ring-white/15 shadow-lg shadow-indigo-500/20 shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={withBasePath("/logo.jpg")}
+                alt="Faiz Software Developer Logo"
+                className="w-full h-full object-cover"
+              />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -325,8 +330,17 @@ export default function PortfolioHome() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative pt-20 pb-16 md:pt-28 md:pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative pt-14 pb-16 md:pt-20 md:pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto">
+          <div className="mx-auto mb-6 w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-black ring-1 ring-indigo-500/30 shadow-2xl shadow-indigo-500/20">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={withBasePath("/logo.jpg")}
+              alt="Faiz Software Developer"
+              className="w-full h-full object-cover"
+            />
+          </div>
+
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900 border border-neutral-800 text-xs text-neutral-300 mb-6 shadow-inner">
             <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
             <span>Pembangun Sistem Web, Multi-Tenant SaaS & Aplikasi Perusahaan</span>
