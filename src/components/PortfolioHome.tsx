@@ -188,6 +188,37 @@ export default function PortfolioHome() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeModalImage, setActiveModalImage] = useState<string | null>(null);
+  const [enquiryName, setEnquiryName] = useState<string>("");
+  const [enquiryService, setEnquiryService] = useState<string>("Sistem Web / SaaS Custom");
+  const [enquiryBudget, setEnquiryBudget] = useState<string>("Belum Pasti / Bincang Dulu");
+  const [enquiryMessage, setEnquiryMessage] = useState<string>("");
+  const [enquiryError, setEnquiryError] = useState<string>("");
+
+  function handleEnquirySubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const cleanName = enquiryName.trim();
+    const cleanMessage = enquiryMessage.trim();
+
+    if (!cleanName || !cleanMessage) {
+      setEnquiryError("Sila isi nama anda dan ringkasan pertanyaan atau keperluan projek.");
+      return;
+    }
+
+    setEnquiryError("");
+    const whatsappNumber = `6${profileInfo.phone.replace(/-/g, "")}`;
+    const formattedText = [
+      "Assalamualaikum / Hai Faizzuddin, saya ingin membuat pertanyaan projek:",
+      "",
+      `*Nama / Syarikat:* ${cleanName}`,
+      `*Jenis Sistem:* ${enquiryService}`,
+      `*Anggaran Bajet:* ${enquiryBudget}`,
+      `*Pertanyaan / Keperluan:*`,
+      cleanMessage,
+    ].join("\n");
+
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(formattedText)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
 
   const categories = [
     { id: "all", label: "Semua Projek", count: projectsData.length },
@@ -976,22 +1007,115 @@ export default function PortfolioHome() {
         </div>
       </section>
 
-      {/* Contact Section */}
-      <section id="contact" className="py-20 border-t border-neutral-800/60 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="max-w-xl mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center mx-auto mb-4">
-            <Send className="w-5 h-5" />
+      {/* Contact & Enquiry Section */}
+      <section id="contact" className="py-20 border-t border-neutral-800/60 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-3xl mx-auto">
+          <div className="text-center mb-10">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center mx-auto mb-4">
+              <Send className="w-5 h-5" />
+            </div>
+            <h2 className="text-3xl font-bold text-white tracking-tight">Mari Bekerjasama</h2>
+            <p className="text-neutral-400 text-sm mt-3 leading-relaxed max-w-xl mx-auto">
+              Ada idea sistem, keperluan bisnes, atau ingin bertanyakan kos &amp; tempoh pembangunan?
+              Isi borang pertanyaan di bawah dan terus hantar ke WhatsApp saya.
+            </p>
           </div>
-          <h2 className="text-3xl font-bold text-white tracking-tight">Mari Bekerjasama</h2>
-          <p className="text-neutral-400 text-sm mt-3 leading-relaxed">
-            Mencari pembangun yang boleh merealisasikan idea perisian anda menjadi sistem yang stabil,
-            pantas, dan menjana pulangan? Sila hubungi saya melalui emel atau GitHub.
-          </p>
 
+          {/* WhatsApp Enquiry Form */}
+          <form
+            onSubmit={handleEnquirySubmit}
+            className="rounded-2xl bg-neutral-900/70 border border-neutral-800 p-6 sm:p-8 shadow-2xl text-left space-y-5"
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label htmlFor="enquiry-name" className="block text-xs font-semibold text-neutral-300 mb-2">
+                  Nama / Syarikat <span className="text-rose-400">*</span>
+                </label>
+                <input
+                  id="enquiry-name"
+                  type="text"
+                  placeholder="cth: Ali / Syarikat Maju Sdn Bhd"
+                  value={enquiryName}
+                  onChange={(e) => setEnquiryName(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-neutral-950 border border-neutral-800 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="enquiry-service" className="block text-xs font-semibold text-neutral-300 mb-2">
+                  Jenis Sistem / Servis
+                </label>
+                <select
+                  id="enquiry-service"
+                  value={enquiryService}
+                  onChange={(e) => setEnquiryService(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-neutral-950 border border-neutral-800 text-sm text-neutral-100 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+                >
+                  <option value="Sistem Web / SaaS Custom">Sistem Web / SaaS Custom</option>
+                  <option value="Sistem Operasi / ERP / POS">Sistem Operasi / ERP / POS</option>
+                  <option value="Sistem Tempahan / Booking">Sistem Tempahan / Booking</option>
+                  <option value="E-Dagang & Gerbang Pembayaran">E-Dagang &amp; Gerbang Pembayaran</option>
+                  <option value="Aplikasi Mudah Alih (Mobile App)">Aplikasi Mudah Alih (Mobile App)</option>
+                  <option value="Integrasi API / Penyelenggaraan">Integrasi API / Penyelenggaraan</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="enquiry-budget" className="block text-xs font-semibold text-neutral-300 mb-2">
+                Anggaran Bajet (Pilihan)
+              </label>
+              <select
+                id="enquiry-budget"
+                value={enquiryBudget}
+                onChange={(e) => setEnquiryBudget(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl bg-neutral-950 border border-neutral-800 text-sm text-neutral-100 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition"
+              >
+                <option value="Belum Pasti / Bincang Dulu">Belum Pasti / Bincang Dulu</option>
+                <option value="Bawah RM3,000">Bawah RM3,000</option>
+                <option value="RM3,000 – RM8,000">RM3,000 – RM8,000</option>
+                <option value="RM8,000 – RM15,000">RM8,000 – RM15,000</option>
+                <option value="RM15,000 ke atas">RM15,000 ke atas</option>
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="enquiry-message" className="block text-xs font-semibold text-neutral-300 mb-2">
+                Pertanyaan / Keperluan Projek <span className="text-rose-400">*</span>
+              </label>
+              <textarea
+                id="enquiry-message"
+                rows={4}
+                placeholder="Ceritakan serba ringkas tentang sistem yang anda perlukan, masalah yang ingin diselesaikan, atau soalan anda..."
+                value={enquiryMessage}
+                onChange={(e) => setEnquiryMessage(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-neutral-950 border border-neutral-800 text-sm text-neutral-100 placeholder-neutral-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition resize-y"
+              />
+            </div>
+
+            {enquiryError && (
+              <p className="text-xs text-rose-400 font-medium">{enquiryError}</p>
+            )}
+
+            <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-xs text-neutral-400">
+                Mesej anda akan dibuka terus di aplikasi WhatsApp (<span className="text-neutral-200 font-mono">{profileInfo.phone}</span>).
+              </p>
+              <button
+                type="submit"
+                className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2 cursor-pointer shrink-0"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>Hantar ke WhatsApp</span>
+              </button>
+            </div>
+          </form>
+
+          {/* Direct Contact Links */}
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a
               href={`mailto:${profileInfo.email}`}
-              className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition shadow-lg shadow-indigo-600/25 flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs sm:text-sm transition shadow-lg shadow-indigo-600/25 flex items-center gap-2"
             >
               <Mail className="w-4 h-4" />
               <span>{profileInfo.email}</span>
@@ -1000,16 +1124,16 @@ export default function PortfolioHome() {
               href={`https://wa.me/6${profileInfo.phone.replace(/-/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 hover:text-white font-medium text-sm transition flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 hover:text-white font-medium text-xs sm:text-sm transition flex items-center gap-2"
             >
               <MessageCircle className="w-4 h-4 text-emerald-400" />
-              <span>WhatsApp ({profileInfo.phone})</span>
+              <span>WhatsApp Terus ({profileInfo.phone})</span>
             </a>
             <a
               href="https://github.com/faizzuddin0215"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white font-medium text-sm transition flex items-center gap-2"
+              className="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white font-medium text-xs sm:text-sm transition flex items-center gap-2"
             >
               <GithubIcon className="w-4 h-4" />
               <span>GitHub: @faizzuddin0215</span>
