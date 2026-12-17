@@ -1,16 +1,20 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import {
   projectsData,
   skillsData,
   Project,
 } from "@/data/projects";
 import {
+  workExperiences,
+  educationList,
+  profileInfo,
+} from "@/data/experience";
+import {
   Code2,
   Layers,
   Database,
-  ExternalLink,
   Mail,
   Search,
   Sparkles,
@@ -22,13 +26,22 @@ import {
   ChevronRight,
   Send,
   Globe,
-  Terminal,
   ShieldCheck,
-  Calendar,
-  Building2,
   ShoppingBag,
-  Zap,
+  Briefcase,
+  GraduationCap,
+  MapPin,
+  Phone,
+  Languages,
 } from "lucide-react";
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+function withBasePath(path?: string) {
+  if (!path) return undefined;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `${basePath}${path}`;
+}
 
 function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -49,10 +62,132 @@ function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
+function ProjectImagePreview({
+  src,
+  alt,
+  category,
+  aspectRatio = "aspect-video",
+  className = "",
+}: {
+  src?: string;
+  alt: string;
+  category: string;
+  aspectRatio?: string;
+  className?: string;
+}) {
+  const resolvedSrc = withBasePath(src);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const hasError = !resolvedSrc || failedSrc === resolvedSrc;
+
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0 && resolvedSrc) {
+      const frame = requestAnimationFrame(() => setFailedSrc(resolvedSrc));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [resolvedSrc]);
+
+  const categoryGradients: Record<
+    string,
+    { bg: string; iconBg: string; text: string; badge: string }
+  > = {
+    saas: {
+      bg: "from-indigo-950/70 via-neutral-900 to-neutral-950",
+      iconBg: "bg-indigo-500/20 text-indigo-400 border-indigo-500/30",
+      text: "text-indigo-400",
+      badge: "SaaS & API",
+    },
+    business: {
+      bg: "from-emerald-950/70 via-neutral-900 to-neutral-950",
+      iconBg: "bg-emerald-500/20 text-emerald-400 border-emerald-500/30",
+      text: "text-emerald-400",
+      badge: "Enterprise ERP",
+    },
+    ecommerce: {
+      bg: "from-amber-950/70 via-neutral-900 to-neutral-950",
+      iconBg: "bg-amber-500/20 text-amber-400 border-amber-500/30",
+      text: "text-amber-400",
+      badge: "E-Commerce",
+    },
+    mobile: {
+      bg: "from-cyan-950/70 via-neutral-900 to-neutral-950",
+      iconBg: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30",
+      text: "text-cyan-400",
+      badge: "Mobile & Hybrid",
+    },
+  };
+
+  const theme = categoryGradients[category] || categoryGradients.saas;
+
+  if (hasError) {
+    return (
+      <div
+        className={`relative w-full ${aspectRatio} rounded-xl overflow-hidden bg-gradient-to-br ${theme.bg} border border-neutral-800/80 flex flex-col justify-between p-3.5 select-none ${className}`}
+      >
+        {/* Mockup Top Window Bar */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1.5">
+            <div className="w-2 h-2 rounded-full bg-red-500/60" />
+            <div className="w-2 h-2 rounded-full bg-yellow-500/60" />
+            <div className="w-2 h-2 rounded-full bg-green-500/60" />
+          </div>
+          <span className="text-[10px] font-mono text-neutral-500 px-2 py-0.5 rounded bg-neutral-900/90 border border-neutral-800">
+            {theme.badge}
+          </span>
+        </div>
+
+        {/* Center Mockup Indicator */}
+        <div className="flex flex-col items-center justify-center text-center my-auto">
+          <div className={`p-2.5 rounded-xl border ${theme.iconBg} mb-2 shadow-inner`}>
+            {category === "mobile" ? (
+              <Smartphone className="w-5 h-5" />
+            ) : category === "business" ? (
+              <Layers className="w-5 h-5" />
+            ) : category === "ecommerce" ? (
+              <ShoppingBag className="w-5 h-5" />
+            ) : (
+              <Globe className="w-5 h-5" />
+            )}
+          </div>
+          <span className="text-xs font-semibold text-neutral-300 line-clamp-1 max-w-[85%]">
+            {alt}
+          </span>
+          <span className="text-[10px] text-neutral-500 mt-0.5 font-medium">
+            Tangkapan Skrin Antaramuka
+          </span>
+        </div>
+
+        {/* Bottom subtle grid accents */}
+        <div className="flex items-center justify-between text-[9px] text-neutral-500 font-mono">
+          <span>1920 × 1080</span>
+          <span>UI Showcase</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`relative w-full ${aspectRatio} rounded-xl overflow-hidden bg-neutral-950 border border-neutral-800/80 ${className}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={imgRef}
+        src={resolvedSrc}
+        alt={alt}
+        onError={() => resolvedSrc && setFailedSrc(resolvedSrc)}
+        className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+      />
+    </div>
+  );
+}
+
 export default function PortfolioHome() {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [activeModalImage, setActiveModalImage] = useState<string | null>(null);
 
   const categories = [
     { id: "all", label: "Semua Projek", count: projectsData.length },
@@ -118,7 +253,7 @@ export default function PortfolioHome() {
                   Available for Work
                 </span>
               </div>
-              <p className="text-xs text-neutral-400">Full-Stack Solutions Engineer</p>
+              <p className="text-xs text-neutral-400">{profileInfo.headline}</p>
             </div>
           </div>
 
@@ -126,11 +261,11 @@ export default function PortfolioHome() {
             <a href="#projects" className="hover:text-white transition-colors">
               Projek ({projectsData.length})
             </a>
+            <a href="#experience" className="hover:text-white transition-colors">
+              Pengalaman
+            </a>
             <a href="#skills" className="hover:text-white transition-colors">
               Kemahiran
-            </a>
-            <a href="#deploy" className="hover:text-white transition-colors">
-              Hosting Percuma
             </a>
             <a href="#contact" className="hover:text-white transition-colors">
               Hubungi
@@ -189,31 +324,31 @@ export default function PortfolioHome() {
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </a>
             <a
-              href="#deploy"
+              href="#contact"
               className="px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white font-medium text-sm transition flex items-center gap-2"
             >
-              <Zap className="w-4 h-4 text-amber-400" />
-              <span>Deploy Percuma di Vercel</span>
+              <Mail className="w-4 h-4 text-indigo-400" />
+              <span>Hubungi Saya</span>
             </a>
           </div>
 
           {/* Quick Metrics Bar */}
           <div className="mt-14 pt-10 border-t border-neutral-800/60 grid grid-cols-2 md:grid-cols-4 gap-6 text-left">
             <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80">
-              <div className="text-2xl font-bold text-indigo-400">13+</div>
+              <div className="text-2xl font-bold text-indigo-400">{profileInfo.experienceYears}</div>
+              <div className="text-xs text-neutral-400 mt-1 font-medium">Pengalaman Laravel & Python</div>
+            </div>
+            <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80">
+              <div className="text-2xl font-bold text-sky-400">{projectsData.length}+</div>
               <div className="text-xs text-neutral-400 mt-1 font-medium">Sistem Pengeluaran & Bisnes</div>
             </div>
             <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80">
-              <div className="text-2xl font-bold text-sky-400">4 Domain</div>
-              <div className="text-xs text-neutral-400 mt-1 font-medium">SaaS, Tempahan, ERP & Kios</div>
-            </div>
-            <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80">
-              <div className="text-2xl font-bold text-emerald-400">100%</div>
-              <div className="text-xs text-neutral-400 mt-1 font-medium">Sedia Deploy Percuma (RM0)</div>
+              <div className="text-2xl font-bold text-emerald-400">End-to-End</div>
+              <div className="text-xs text-neutral-400 mt-1 font-medium">Backend, UI & Integrasi API</div>
             </div>
             <div className="p-4 rounded-xl bg-neutral-900/40 border border-neutral-800/80">
               <div className="text-2xl font-bold text-purple-400">Full-Stack</div>
-              <div className="text-xs text-neutral-400 mt-1 font-medium">Laravel & Next.js Ecosystem</div>
+              <div className="text-xs text-neutral-400 mt-1 font-medium">Laravel, Python & Next.js</div>
             </div>
           </div>
         </div>
@@ -303,10 +438,23 @@ export default function PortfolioHome() {
             {filteredProjects.map((project) => (
               <div
                 key={project.id}
-                onClick={() => setSelectedProject(project)}
+                onClick={() => {
+                  setSelectedProject(project);
+                  setActiveModalImage(project.image || null);
+                }}
                 className="group cursor-pointer rounded-2xl bg-neutral-900/60 hover:bg-neutral-900 border border-neutral-800 hover:border-indigo-500/50 p-6 flex flex-col justify-between transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-1 relative"
               >
                 <div>
+                  {/* Project Screenshot / Visual Preview */}
+                  <div className="mb-4">
+                    <ProjectImagePreview
+                      src={project.image}
+                      alt={project.title}
+                      category={project.category}
+                      aspectRatio="aspect-[16/10]"
+                    />
+                  </div>
+
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="text-[11px] font-semibold text-indigo-400 tracking-wider uppercase">
                       {project.categoryLabel}
@@ -398,6 +546,51 @@ export default function PortfolioHome() {
             <h2 className="text-2xl font-bold text-white">{selectedProject.title}</h2>
             <p className="text-sm text-neutral-400 mt-1">{selectedProject.subtitle}</p>
 
+            {/* Modal Image Preview & Gallery */}
+            <div className="mt-5 space-y-3">
+              <ProjectImagePreview
+                src={activeModalImage || selectedProject.image}
+                alt={selectedProject.title}
+                category={selectedProject.category}
+                aspectRatio="aspect-video"
+              />
+
+              {/* Gallery Thumbnails if multiple images exist */}
+              {selectedProject.gallery && selectedProject.gallery.length > 1 && (
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400 mb-1.5 flex items-center justify-between">
+                    <span>Galeri Tangkapan Skrin ({selectedProject.gallery.length} Paparan)</span>
+                    <span className="text-[10px] font-normal text-neutral-500">Klik untuk lihat skrin penuh</span>
+                  </div>
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+                    {selectedProject.gallery.map((imgUrl, idx) => {
+                      const isSelected =
+                        (activeModalImage || selectedProject.image) === imgUrl;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setActiveModalImage(imgUrl)}
+                          className={`relative w-20 h-12 rounded-lg overflow-hidden border-2 transition shrink-0 cursor-pointer ${
+                            isSelected
+                              ? "border-indigo-500 ring-2 ring-indigo-500/40 scale-105"
+                              : "border-neutral-800 opacity-60 hover:opacity-100"
+                          }`}
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={withBasePath(imgUrl)}
+                            alt={`${selectedProject.title} screenshot ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="mt-6">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
                 Penerangan Sistem & Cabaran
@@ -483,19 +676,33 @@ export default function PortfolioHome() {
             </div>
 
             {/* Modal Actions */}
-            <div className="mt-8 flex items-center justify-end gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-end gap-3">
               <button
-                onClick={() => setSelectedProject(null)}
-                className="px-4 py-2 rounded-xl text-xs font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition"
+                onClick={() => {
+                  setSelectedProject(null);
+                  setActiveModalImage(null);
+                }}
+                className="px-4 py-2 rounded-xl text-xs font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition cursor-pointer"
               >
                 Tutup
               </button>
+              {selectedProject.demoUrl && (
+                <a
+                  href={selectedProject.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-4 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-emerald-600/30"
+                >
+                  <Globe className="w-4 h-4" />
+                  <span>Lawat Demo Live</span>
+                </a>
+              )}
               {selectedProject.githubUrl && (
                 <a
                   href={selectedProject.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center gap-1.5 shadow-sm shadow-indigo-600/30"
                 >
                   <GithubIcon className="w-4 h-4" />
                   <span>Lihat di GitHub</span>
@@ -591,67 +798,171 @@ export default function PortfolioHome() {
         </div>
       </section>
 
-      {/* Free Hosting & Deployment Guide Section */}
-      <section id="deploy" className="py-16 border-t border-neutral-800/60 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-gradient-to-b from-neutral-900 via-neutral-900/90 to-neutral-950 border border-neutral-800 p-8 sm:p-12 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 blur-3xl rounded-full pointer-events-none" />
-
-          <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-xs font-medium mb-4">
-              <Zap className="w-3.5 h-3.5" />
-              100% Percuma Selamanya (RM0 Hosting)
+      {/* Work Experience & Education Section */}
+      <section id="experience" className="py-16 border-t border-neutral-800/60 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-2">
+              <Briefcase className="w-4 h-4" />
+              Latar Belakang Kerjaya
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-              Panduan Push Portfolio ke Hosting Percuma (Vercel)
+            <h2 className="text-3xl font-bold tracking-tight text-white">
+              Pengalaman Kerja & Pendidikan
             </h2>
-            <p className="mt-3 text-sm text-neutral-300 leading-relaxed">
-              Portfolio ini dibina menggunakan <strong>Next.js 16 + Tailwind CSS</strong> dengan
-              kompilasi statik optimum. Anda boleh terus push ke akaun GitHub anda dan menghubungkannya
-              ke <strong>Vercel</strong> secara percuma dengan sijil SSL dan domain percuma.
+            <p className="text-neutral-400 text-sm mt-1 max-w-2xl">
+              {profileInfo.summary}
             </p>
           </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-300 shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-900 border border-neutral-800">
+              <MapPin className="w-3.5 h-3.5 text-indigo-400" />
+              {profileInfo.location}
+            </span>
+          </div>
+        </div>
 
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl bg-neutral-950/80 border border-neutral-800">
-              <div className="w-8 h-8 rounded-lg bg-indigo-900/50 text-indigo-400 font-bold text-xs flex items-center justify-center mb-3">
-                1
+        {/* Experience Timeline */}
+        <div className="relative space-y-6 before:absolute before:inset-y-2 before:left-4 md:before:left-6 before:w-px before:bg-gradient-to-b before:from-indigo-500/60 before:via-neutral-800 before:to-transparent">
+          {workExperiences.map((exp) => (
+            <div key={exp.id} className="relative pl-12 md:pl-16">
+              {/* Timeline Dot */}
+              <div
+                className={`absolute left-2.5 md:left-4.5 top-6 w-3 h-3 rounded-full ring-4 ring-neutral-950 ${
+                  exp.isCurrent
+                    ? "bg-emerald-400 shadow-sm shadow-emerald-400/50"
+                    : "bg-indigo-500"
+                }`}
+              />
+
+              <div className="rounded-2xl bg-neutral-900/60 border border-neutral-800 hover:border-indigo-500/40 transition-colors p-6 sm:p-7">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-lg font-bold text-white">{exp.role}</h3>
+                      {exp.isCurrent && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          Semasa
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm font-medium text-indigo-400 mt-0.5">{exp.company}</p>
+                  </div>
+                  <span className="self-start sm:self-center text-xs font-mono px-3 py-1 rounded-lg bg-neutral-950 text-neutral-300 border border-neutral-800">
+                    {exp.period}
+                  </span>
+                </div>
+
+                {exp.subtitle && (
+                  <p className="text-xs text-neutral-400 mb-4">{exp.subtitle}</p>
+                )}
+
+                {exp.highlights && (
+                  <ul className="space-y-2 mt-4">
+                    {exp.highlights.map((item, idx) => (
+                      <li key={idx} className="text-xs sm:text-sm text-neutral-300 flex items-start gap-2.5 leading-relaxed">
+                        <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {exp.subProjects && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    {exp.subProjects.map((sub) => (
+                      <div
+                        key={sub.name}
+                        className="p-4 rounded-xl bg-neutral-950/80 border border-neutral-800/80"
+                      >
+                        <h4 className="text-xs font-bold text-white mb-2 flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
+                          {sub.name}
+                        </h4>
+                        <ul className="space-y-1.5">
+                          {sub.details.map((detail, idx) => (
+                            <li key={idx} className="text-xs text-neutral-400 leading-relaxed flex items-start gap-2">
+                              <span className="text-neutral-600 mt-1">•</span>
+                              <span>{detail}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-5 pt-4 border-t border-neutral-800/80 flex flex-wrap gap-1.5">
+                  {exp.techStack.map((tech) => (
+                    <span
+                      key={tech}
+                      className="text-[11px] px-2.5 py-0.5 rounded-md bg-neutral-800/90 text-neutral-300 border border-neutral-700/50"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <h4 className="text-sm font-semibold text-white">Buat Repo di GitHub</h4>
-              <p className="text-xs text-neutral-400 mt-1">
-                Cipta repositori baharu di GitHub (cth: <code>portfolio</code>).
-              </p>
-              <div className="mt-3 p-2.5 rounded-lg bg-neutral-900 font-mono text-[11px] text-neutral-300 border border-neutral-800 leading-relaxed">
-                git remote add origin https://github.com/faizzuddin0215/portfolio.git<br />
-                git push -u origin main
+            </div>
+          ))}
+        </div>
+
+        {/* Education & Languages Grid */}
+        <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 rounded-2xl bg-neutral-900/60 border border-neutral-800 p-6">
+            <div className="flex items-center gap-2 text-xs font-semibold text-sky-400 uppercase tracking-wider mb-4">
+              <GraduationCap className="w-4 h-4" />
+              Pendidikan Akademik
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {educationList.map((edu) => (
+                <div
+                  key={edu.degree + edu.institution}
+                  className="p-4 rounded-xl bg-neutral-950/80 border border-neutral-800/80 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                        {edu.level}
+                      </span>
+                      <span className="text-[11px] font-mono text-neutral-400">{edu.period}</span>
+                    </div>
+                    <h4 className="text-sm font-bold text-white leading-snug">{edu.degree}</h4>
+                  </div>
+                  <p className="text-xs text-neutral-400 mt-2">{edu.institution}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-neutral-900/60 border border-neutral-800 p-6 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-4">
+                <Languages className="w-4 h-4" />
+                Bahasa & Profil Ringkas
+              </div>
+              <div className="space-y-3">
+                {profileInfo.languages.map((lang) => (
+                  <div
+                    key={lang.name}
+                    className="p-3.5 rounded-xl bg-neutral-950/80 border border-neutral-800/80 flex items-center justify-between"
+                  >
+                    <span className="text-sm font-semibold text-white">{lang.name}</span>
+                    <span className="text-xs text-emerald-400 font-medium">{lang.level}</span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-neutral-950/80 border border-neutral-800">
-              <div className="w-8 h-8 rounded-lg bg-indigo-900/50 text-indigo-400 font-bold text-xs flex items-center justify-center mb-3">
-                2
+            <div className="mt-6 pt-4 border-t border-neutral-800/80 space-y-2 text-xs text-neutral-400">
+              <div className="font-semibold text-neutral-200">{profileInfo.fullName}</div>
+              <div className="flex items-center gap-2">
+                <MapPin className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                <span>{profileInfo.location}</span>
               </div>
-              <h4 className="text-sm font-semibold text-white">Sambung ke Vercel</h4>
-              <p className="text-xs text-neutral-400 mt-1">
-                Buka <strong>vercel.com</strong> (log masuk guna GitHub), klik <strong>Add New Project</strong>, dan pilih repo portfolio.
-              </p>
-              <div className="mt-3 text-xs text-emerald-400 flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Zero-config auto detection</span>
-              </div>
-            </div>
-
-            <div className="p-5 rounded-2xl bg-neutral-950/80 border border-neutral-800">
-              <div className="w-8 h-8 rounded-lg bg-indigo-900/50 text-indigo-400 font-bold text-xs flex items-center justify-center mb-3">
-                3
-              </div>
-              <h4 className="text-sm font-semibold text-white">Klik Deploy (1 Minit)</h4>
-              <p className="text-xs text-neutral-400 mt-1">
-                Vercel akan bina projek secara automatik dan berikan domain percuma seperti{" "}
-                <code>faiz.vercel.app</code>.
-              </p>
-              <div className="mt-3 text-xs text-sky-400 flex items-center gap-1.5">
-                <Globe className="w-4 h-4" />
-                <span>Percuma Custom Domain & SSL</span>
+              <div className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>{profileInfo.phone}</span>
               </div>
             </div>
           </div>
@@ -672,11 +983,18 @@ export default function PortfolioHome() {
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
             <a
-              href="mailto:faizzuddin0215@gmail.com"
+              href={`mailto:${profileInfo.email}`}
               className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition shadow-lg shadow-indigo-600/25 flex items-center gap-2"
             >
               <Mail className="w-4 h-4" />
-              <span>faizzuddin0215@gmail.com</span>
+              <span>{profileInfo.email}</span>
+            </a>
+            <a
+              href={`tel:${profileInfo.phone.replace(/-/g, "")}`}
+              className="px-6 py-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-300 hover:text-white font-medium text-sm transition flex items-center gap-2"
+            >
+              <Phone className="w-4 h-4 text-emerald-400" />
+              <span>{profileInfo.phone}</span>
             </a>
             <a
               href="https://github.com/faizzuddin0215"
@@ -701,11 +1019,11 @@ export default function PortfolioHome() {
             <a href="#projects" className="hover:text-neutral-300 transition">
               Projek
             </a>
+            <a href="#experience" className="hover:text-neutral-300 transition">
+              Pengalaman
+            </a>
             <a href="#skills" className="hover:text-neutral-300 transition">
               Kemahiran
-            </a>
-            <a href="#deploy" className="hover:text-neutral-300 transition">
-              Deploy
             </a>
             <a href="https://github.com/faizzuddin0215" className="hover:text-neutral-300 transition">
               GitHub
